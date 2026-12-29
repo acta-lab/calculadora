@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Acta Lab: calculadora de volume</title>
+<meta name="description" content="Monte o seu treino e veja quantas séries cada músculo recebe na semana. Grátis e sem cadastro.">
+<meta name="theme-color" content="#0b0b0b">
+<meta property="og:title" content="Acta Lab: calculadora de volume"><meta property="og:description" content="Monte o seu treino e veja quantas séries cada músculo recebe na semana."><meta property="og:type" content="website"><meta property="og:locale" content="pt_BR">
+<link rel="icon" href="icone.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone.png">
+<style>
+@font-face{font-family:Inter;src:url(fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(fontes/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+/* Identidade do Acta Lab: cores, letra e abertura. Verde é a marca; vermelho é o volume. */
+:root{color-scheme:dark;--bg:#0b0b0b;--cx:#161616;--tx:#fff;--sub:#a6a6a6;--t4:#a6a6a6;--verde:#3cf26b;--titulo:"Space Grotesk",Inter,system-ui,sans-serif;--lin:#ffffff22;--c:#ff6852;--c2:#a3463d}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.kp b{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance}
+h1{font-size:34px}h2{font-size:22px}h3{font-size:17px}small,.sub{color:var(--sub);font-size:13px}
+[hidden]{display:none!important}
+.pri{background:var(--verde);color:#06210f;font-weight:600;border:0;padding:10px 22px}.pri:hover:not(:disabled){background:#6bf78f}
+.erro{color:#ffb4a5;font-size:14px}.erro:empty,.ms:empty,.ch:empty,#sug:empty{display:none}
+.ini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;min-height:min(620px,80vh)}.ini form{display:grid;gap:16px}.lead{color:var(--sub);max-width:42ch}
+#salvos{margin-top:28px;display:grid;gap:10px}#lSalvos li,#lista li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--lin)}#lSalvos li>div,#lista li>div{flex:1 1 170px}#lista li{flex-wrap:nowrap}#lista li>div{flex:1 1 0}#lista li button{flex:none}#lSalvos small,#lista small{display:block}
+.corpo{width:100%;display:block;max-height:520px}.corpo path{transition:fill .5s}.corpo [data-m]{cursor:pointer;stroke:#0b0b0b;stroke-width:1}#cRes .sel{stroke:#fff;stroke-width:2.5}
+.topo{display:grid;gap:14px;margin-bottom:24px}.tit{font:600 28px "Space Grotesk",Inter,sans-serif;flex:1 1 240px;background:none;border-color:transparent;padding:4px 8px;margin-left:-9px}.tit:hover,.tit:focus{border-color:var(--lin)}
+.mg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}#caixa{background:var(--cx);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}#sug button{min-height:40px;padding:6px 12px;font-size:15px}
+.vivo{display:grid;gap:16px;align-content:start}.vivo,.feitos{background:var(--cx);border-radius:14px;padding:18px}.feitos{display:grid;gap:12px;align-content:start}#lista h3{margin:14px 0 6px}#lista h3 small{font-family:Inter,sans-serif;font-weight:400;letter-spacing:0}#lista li button{min-height:36px;padding:4px 10px;font-size:14px}.vivo .corpo{height:min(56vh,480px)}.feitos h2{flex:1}#calc{width:100%;min-height:52px;font-size:18px}
+.rg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:32px;align-items:start}.rg h2{margin:22px 0 8px}#barras{margin:12px 0}.so{margin-top:20px}
+@media(min-width:680px){.mg{grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-areas:"c v" "f v";grid-template-rows:auto 1fr}#caixa{grid-area:c}.vivo{grid-area:v}.feitos{grid-area:f}}
+@media(min-width:1000px){.mg{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"c f v";grid-template-rows:auto}}
+@media(max-width:679px){.ini,.rg{grid-template-columns:minmax(0,1fr)}.ini .corpo{max-height:300px}.vivo .corpo,#cRes{max-height:340px}}
+@media(prefers-reduced-motion:reduce){.corpo path{transition:none}}
+.w{max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+button,select,input{font:inherit;color:inherit;background:#ffffff12;border:1px solid var(--lin);border-radius:9px;min-height:44px;padding:8px 14px}
+option,optgroup{background:var(--cx);color:var(--tx)}
+button{cursor:pointer}button:hover:not(:disabled){background:#ffffff22}button:disabled{opacity:.35;cursor:default}
+[aria-pressed=true]:not(.l){background:#10261a!important;border-color:var(--verde);color:var(--verde)}:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fq{margin-left:auto}.fq b{min-width:36px;text-align:center;font-size:20px}
+.kp{display:flex;flex-wrap:wrap;gap:8px 32px}.kp b{font-size:30px;display:block;font-variant-numeric:tabular-nums}
+.l{display:grid;grid-template-columns:116px minmax(0,1fr) 42px 40px;gap:0 8px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:5px 8px;font-size:15px}
+.l.on{background:#ffffff14}.l b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.l em{font-style:normal;color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+.l small{grid-column:2/-1;line-height:1.3}.l small:empty{display:none}
+.t{height:14px;display:flex;gap:2px;position:relative}.t i{display:block;height:100%}.t .d{background:var(--c);border-radius:2px 0 0 2px;z-index:1}.t .i{background:var(--c2);border-radius:0 4px 4px 0;z-index:1}
+.t .fx{position:absolute;top:-5px;bottom:-5px;height:auto;background:#ffffff1c;border-radius:3px}.t .b{position:absolute;top:-4px;bottom:-4px;height:auto;width:2px;background:#fff;z-index:2}
+.lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--sub)}.lg span{display:inline-flex;gap:6px;align-items:center}.lg [hidden]{display:none}.lg i{width:12px;height:12px;border-radius:3px}
+#barras .sub{padding:12px 8px 4px}ul{list-style:none;padding:0}
+#de li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--lin)}#de small{display:block}
+.x{padding:6px 11px;font-size:14px;color:var(--sub);background:none}
+.cp{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px}label{font-size:13px;color:var(--sub);display:grid;gap:4px}label input,label select{color:var(--tx);font-size:16px;width:100%;padding:8px 10px}
+.ms{background:none;border:0;padding:4px 0;text-align:left;font-size:14px}.ms span,.ms u{color:var(--sub)}.ms u{margin-left:6px}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch p{width:100%;font-size:13px;color:var(--sub)}.ch button{font-size:14px;padding:6px 11px}.w0{color:var(--sub)}.ch .w1{background:var(--c2)}.ch .w2{background:var(--c);color:#190705}.vz{color:var(--sub)}.vz b{color:var(--tx)}
+.ci{background:#161616;margin-top:28px}.regras{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px 32px;margin:22px 0}.regras p{color:var(--sub);margin-top:6px;font-size:15px}a{color:var(--verde)}
+.n{line-height:1.2}#barras.kg .l{grid-template-columns:100px minmax(0,1fr) 58px 58px}
+@media(max-width:620px){.l{grid-template-columns:104px minmax(0,1fr) 46px 44px;padding:5px 0}#barras.kg .l{grid-template-columns:96px minmax(0,1fr) 56px 56px}.fq{margin-left:0}h1{font-size:30px}}
+#xAj{min-height:32px;padding:3px 10px;font-size:13px;margin-left:6px}#bMontar .l{grid-template-columns:116px minmax(0,1fr) 42px;padding:4px 0}#abas button{max-width:100%}
+#splash {
+  position: fixed; inset: 0; z-index: 50; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+  transition: opacity .2s ease-out;
+}
+#splash.saindo { opacity: 0; pointer-events: none; }
+#splash .icone { width: min(44vw, 180px); overflow: visible; }
+#splash .marca { font-family: var(--titulo); font-weight: 700; font-size: 40px; letter-spacing: -.5px; opacity: 0; transform: translateY(8px); animation: sp-entra .4s .8s ease-out both; }
+#splash .marca span { color: var(--verde); }
+#splash .sub { font-size: 19px; color: var(--t4); opacity: 0; margin-top: -14px; animation: sp-entra .4s .95s ease-out both; }
+#splash .frasco { transform-box: view-box; transform-origin: 50px 80px; animation: sp-balanco .75s cubic-bezier(.3,1.4,.5,1) both; }
+#splash .nivel { transform-box: view-box; transform-origin: 50px 70px; animation: sp-encher .5s cubic-bezier(.2,.8,.3,1) both, sp-mexer .9s .25s cubic-bezier(.3,1.6,.5,1) both; }
+#splash .onda { animation: sp-onda .55s linear infinite; }
+#splash .bolha { opacity: 0; transform-box: fill-box; transform-origin: center; }
+#splash .b1 { animation: sp-bolha .7s .55s ease-out both; }
+#splash .b2 { animation: sp-bolha .6s .72s ease-out both; }
+#splash .b3 { animation: sp-bolha .55s .85s ease-out both; }
+#splash .brilho { opacity: 0; animation: sp-brilho 1.2s .35s ease-out both; }
+#splash.gira .frasco { transform-origin: 50px 50px; animation: sp-giro 1.7s .1s cubic-bezier(.45,.05,.3,1) both; }
+@keyframes sp-giro { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+@keyframes sp-onda { to { transform: translateX(-50px); } }
+@keyframes sp-balanco { 0% { transform: rotate(-9deg); } 45% { transform: rotate(6deg); } 75% { transform: rotate(-2deg); } 100% { transform: rotate(0); } }
+@keyframes sp-encher { from { translate: 0 20px; } to { translate: 0 0; } }
+@keyframes sp-mexer { 0% { rotate: -10deg; } 40% { rotate: 7deg; } 70% { rotate: -3deg; } 100% { rotate: 0deg; } }
+@keyframes sp-bolha { 0% { opacity: 0; transform: translateY(0) scale(.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-18px) scale(1); } }
+@keyframes sp-brilho { 0% { opacity: 0; } 40% { opacity: .8; } 100% { opacity: .45; } }
+@keyframes sp-entra { to { opacity: 1; transform: translateY(0); } }
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .marca,#splash .sub{opacity:1;transform:none}#splash .brilho{opacity:.45}}
+.marca-i{display:flex;gap:14px;align-items:center}.marca-i svg{width:64px;flex:none}.marca-i h1 span{color:var(--verde)}.marca-i p{font-size:18px;color:var(--sub)}
+summary{cursor:pointer;color:var(--sub);padding:10px 0}label.cx{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--tx);cursor:pointer}label.cx input{width:22px;height:22px;min-height:0;flex:none;padding:0;margin:2px 0 0;accent-color:var(--verde)}label.cx small{display:block}
+</style></head><body>
+<div id="splash" class="gira">
+  <svg class="icone" viewBox="0 0 100 100" role="img" aria-label="Acta Lab">
+    <defs>
+      <clipPath id="sp-dentro"><polygon points="45,22 45,41.5 26.5,77 73.5,77 55,41.5 55,22"/></clipPath>
+      <filter id="sp-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <rect width="100" height="100" rx="22" fill="#0B0B0B" stroke="#1E1E1E" stroke-width=".6"/>
+    <g class="frasco">
+      <g clip-path="url(#sp-dentro)">
+        <g class="nivel">
+          <g class="brilho" filter="url(#sp-glow)"><rect x="10" y="62" width="80" height="20" fill="#3CF26B"/></g>
+          <g transform="translate(0 61)">
+            <path class="onda" fill="#3CF26B" d="M-100 0 Q-87.5 -2.6 -75 0 T-50 0 T-25 0 T0 0 T25 0 T50 0 T75 0 T100 0 T125 0 T150 0 T175 0 T200 0 V30 H-100 Z"/>
+          </g>
+        </g>
+        <circle class="bolha b1" cx="46" cy="58" r="2.6" fill="#3CF26B"/>
+        <circle class="bolha b2" cx="53" cy="56" r="1.8" fill="#3CF26B"/>
+        <circle class="bolha b3" cx="49" cy="59" r="1.4" fill="#3CF26B"/>
+      </g>
+      <path d="M36 20 H64 M42 20 V40 L22 80 H78 L58 40 V20" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+  </svg>
+  <div class="marca" aria-hidden="true">Acta <span>Lab</span></div>
+  <div class="sub">Calculadora de volume</div>
+</div>
+<main class="w">
+<section id="t-inicio" hidden>
+ <div class="ini">
+  <form id="fNovo" autocomplete="off">
+   <div class="marca-i"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0b0b0b" stroke="#2a2a2a"/><path d="M33.500 61H66.500L73.500 77H26.500Z" fill="#3cf26b"/><path d="M36 20H64M42 20V40L22 80H78L58 40V20" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h1>Acta <span>Lab</span></h1><p>Calculadora de volume</p></div></div>
+   <p class="lead">Monte o seu treino e veja quantas séries cada músculo recebe na semana.</p>
+   <label>Nome do treino<input id="nNome" maxlength="60" placeholder="Ex.: Meu treino de hipertrofia" required></label>
+   <label>Divisão<select id="nDiv"></select></label>
+   <label id="nOutraL" hidden>Nome da sua divisão<input id="nOutra" maxlength="60" placeholder="Ex.: Push, Pull e Braços"></label>
+   <label>Treinos da divisão, separados por vírgula<input id="nTr" maxlength="200" required></label>
+   <div class="fila"><span class="sub" id="fqL">Vezes por semana</span><div class="fila fq"><button type="button" data-nf="-1" aria-label="Menos dias">−</button><b id="nF"></b><button type="button" data-nf="1" aria-label="Mais dias">+</button></div></div>
+   <details id="nAv"><summary>Opções avançadas</summary><label class="cx"><input id="nKg" type="checkbox"><span>Registrar a carga em kg<small>Mostra também séries × repetições × carga. Não muda a contagem de séries por músculo.</small></span></label></details>
+   <p class="erro" id="nErro" role="alert"></p>
+   <button class="pri">Confirmar</button>
+  </form>
+  <svg class="corpo" id="cInicio" viewBox="0 0 376 432" aria-hidden="true"></svg>
+ </div>
+ <div id="salvos" hidden><h2>Seus treinos</h2><ul id="lSalvos"></ul></div>
+</section>
+
+<section id="t-montar" hidden>
+ <div class="topo">
+  <div class="fila"><input id="mNome" class="tit" aria-label="Nome do treino" maxlength="60"><div class="fila fq"><button data-f="-1" aria-label="Menos dias">−</button><b id="mF"></b><button data-f="1" aria-label="Mais dias">+</button><span class="sub">por semana</span></div></div>
+  <p class="sub"><span id="mDiv"></span>. Sequência da semana: <span id="seq"></span></p>
+ </div>
+ <div class="mg">
+  <form id="caixa" autocomplete="off">
+   <h2 id="cxT">Adicionar exercício</h2>
+   <div class="fila" id="abas" role="group" aria-label="Em qual treino"></div>
+   <label>Exercício<input id="xNome" maxlength="60" placeholder="Digite, por exemplo: supino reto"></label>
+   <div id="sug" class="fila"></div>
+   <p class="ms" id="xMs"></p>
+   <div class="ch" id="xCh"></div>
+   <div class="cp"><label>Séries válidas<input id="xS" type="number" inputmode="decimal" min="0" max="20" step="0.5"></label><label>Repetições<input id="xR" type="number" inputmode="numeric" min="0" max="100"></label><label id="xKgL">Carga total (kg)<input id="xKg" type="number" inputmode="decimal" min="0" max="999" step="0.5" placeholder="Opcional"></label></div>
+   <div class="cp"><label>Técnica avançada<select id="xTec"></select></label><label id="xNtL">Séries com ela<input id="xNt" type="number" inputmode="numeric" min="0" max="20"></label><label id="xQL"><span id="xQt"></span><input id="xQ" type="number" inputmode="numeric" min="0" max="12"></label></div>
+   <p class="erro" id="xErro" role="alert"></p>
+   <div class="fila"><button class="pri" id="xOk">Adicionar</button><button type="button" id="xCanc">Cancelar</button></div>
+  </form>
+  <div class="vivo"><h2>Seu corpo na semana</h2><svg class="corpo" id="cMontar" viewBox="0 0 376 432" role="img" aria-label="Corpo de frente e de costas, colorido pelo volume"></svg><div id="bMontar"></div></div>
+  <div class="feitos"><div class="fila"><h2>Exercícios</h2><button id="desfaz" hidden>Desfazer</button></div><div id="lista"></div>
+   <button class="pri" id="calc">Calcular volume</button><p class="sub" id="calcN"></p></div>
+ </div>
+</section>
+
+<section id="t-resultado" hidden>
+ <div class="topo"><div class="fila"><h1 id="rNome"></h1><div class="fila fq"><button data-ir="montar">Editar treino</button><button data-ir="inicio">Novo treino</button></div></div>
+ <p class="sub" id="rDiv"></p>
+ <div class="kp"><div><b id="kS"></b><small>séries válidas por semana</small></div><div id="kKd"><b id="kK"></b><small>kg por semana (séries × reps × carga)</small></div><div><b id="kF"></b><small>músculos entre 12 e 20 séries</small></div></div>
+ <p id="rAv" class="sub"></p></div>
+ <div class="rg">
+  <div><svg class="corpo" id="cRes" viewBox="0 0 376 432" role="img" aria-label="Corpo de frente e de costas, colorido pelo volume semanal"></svg><p class="sub">Apagado é pouco, coral vivo é 20 séries e quase branco passa de 20. Toque num músculo para ver de onde vem.</p>
+   <h2 id="dt"></h2><ul id="de"></ul></div>
+  <div><div class="fila" id="modos"><button data-modo="s">Séries por músculo</button><button data-modo="k">Carga por músculo (kg)</button></div>
+   <div id="barras"></div>
+   <div class="lg"><span><i style="background:var(--c)"></i>Direta</span><span><i style="background:var(--c2)"></i>Indireta (½)</span><span id="lgF"><i style="background:#ffffff33"></i>Faixa de 12 a 20</span><span id="lgB"><i style="background:#fff;width:2px;border-radius:0"></i>Cálculo anterior</span></div>
+   <label class="so">Técnicas avançadas<select id="soma"><option value="1">Somam séries extras (padrão)</option><option value="0">Contam como série comum</option></select></label></div>
+ </div>
+</section>
+</main>
+<footer class="w sub"><p>Os treinos ficam salvos só neste navegador. Nada é enviado para nós. A calculadora é uma referência para organizar o treino e não substitui um profissional de educação física.</p><p><a href="https://www.instagram.com/actalab/">@actalab</a></p></footer>
+<section class="ci" id="ciencia" hidden><div class="w"><h2>Como a conta é feita e o que a ciência sustenta</h2>
+ <div class="regras">
+  <div><h3>A série perto da falha é a unidade</h3><p>Para hipertrofia, contar séries até a falha ou perto dela parece adequado entre 6 e 20 ou mais repetições. <a href="https://pubmed.ncbi.nlm.nih.gov/30063555/">Baz-Valle 2021</a></p></div>
+  <div><h3>Direta vale 1, indireta vale ½</h3><p>Entre contar a indireta como 1, ½ ou 0, a opção ½ foi a que melhor explicou o ganho de músculo em 67 estudos. <a href="https://pubmed.ncbi.nlm.nih.gov/41343037/">Pelland 2026</a>. O ½ é uma convenção testada, não uma medida de cada exercício, como avisa <a href="https://pubmed.ncbi.nlm.nih.gov/43155272/">Remmert 2026</a>.</p></div>
+  <div><h3>Supino não substitui tríceps</h3><p>Só com supino, a cabeça longa do tríceps cresceu menos do que com tríceps testa. Por isso ele entra como indireto. <a href="https://pubmed.ncbi.nlm.nih.gov/32149887/">Brandão 2020</a></p></div>
+  <div><h3>Cada crucifixo acende uma porção do peito</h3><p>Reto e polia média acendem o peito todo; polia baixa, a porção superior; polia alta, a inferior. No total, o peito conta 1 em todos. É critério de treinador: não achamos estudo que compare as polias.</p></div>
+  <div><h3>Crucifixo não conta para tríceps</h3><p>O crucifixo ativou menos o tríceps do que o supino. Zerar é uma decisão desta calculadora. <a href="https://pubmed.ncbi.nlm.nih.gov/33239937/">Solstad 2020</a></p></div>
+  <div><h3>Paralela: ainda sem resposta</h3><p>O tríceps trabalha forte na paralela, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/">McKenzie 2022</a>, mas não achamos estudo que compare o crescimento de peito e tríceps nela. Fica peito 1 e tríceps ½, e dá para trocar em Ajustar músculos.</p></div>
+  <div><h3>A carga fica numa conta separada</h3><p>Cargas leves e pesadas levadas à falha deram hipertrofia parecida; para força máxima, a pesada foi melhor. Mais quilos, sozinhos, não provam mais estímulo. Por isso ela é uma opção avançada da tela inicial. <a href="https://pubmed.ncbi.nlm.nih.gov/28834797/">Schoenfeld 2017</a></p></div>
+  <div><h3>Faixa de 12 a 20 séries</h3><p>Sugestão para homens jovens e treinados, a partir de poucos estudos com quadríceps, bíceps e tríceps. É referência, não limite. <a href="https://pubmed.ncbi.nlm.nih.gov/35291645/">Baz-Valle 2022</a></p></div>
+  <div><h3>Aviso acima de 11 séries num treino</h3><p>Perto de 11 séries fracionadas por sessão, o ganho extra deixa de ser detectável. Os autores pedem cautela com esse número. <a href="https://pubmed.ncbi.nlm.nih.gov/43155272/">Remmert 2026</a></p></div>
+  <div><h3>Técnicas somam por convenção prática</h3><p>Drop set: +½ por drop, até 2. Rest-pause: +½. Myo-reps: +½ a cada 2 ou 3 mini-séries. Bi-set e super-set: cada exercício conta o seu. Forçadas e negativas: nada a mais. Os estudos mostram hipertrofia parecida com séries comuns, mas não fecham esses valores. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10390395/">Sødal 2023</a></p></div>
+ </div>
+ <p class="sub">Os músculos diretos e indiretos de cada exercício foram classificados pela função do músculo no movimento. A lista foi revisada por um treinador. Dos estudos, foram lidos os resumos; o do Sødal, em parte no texto completo.</p>
+</div></section>
+<script src="boneco.js"></script><script src="calculo.js"></script><script src="app.js"></script>
+</body></html>
